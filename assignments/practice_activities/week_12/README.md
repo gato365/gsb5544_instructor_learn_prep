@@ -1,4 +1,36 @@
-# Week 12 — Project Exploration (final project)
+# Week 12 — Linear Classifiers, Multiclass Classification, and Project Exploration
+
+## Linear classifiers and multiclass classification
+
+| Purpose | File | Built by |
+|---|---|---|
+| **Topic 12.3** (student) | `GSB5544_Topic_12_3_Linear_Classifiers_LDA_and_SVM-empty.ipynb` — *Linear Classifiers: LDA and Support Vector Machines.* Equation, picture and scikit-learn syntax side by side. Part 1: binary classification, the score $w_1x_1 + w_2x_2 + b$, the boundary where it is 0. Part 2: LDA as Fisher's criterion (distance between projected group means over within-group variation) written with ordinary means, variances and one covariance — no matrix notation; each term defined; the closed-form weights (uncorrelated case $w_j = d_j/s_j^2$, then the covariance correction) versus numerical optimization; the shared-covariance assumption. Part 3: four simulated scenarios in a 2 × 2 figure on identical axes (spread large / small × means close / far) and a table of distance, spread, ratio and LDA test accuracy. Part 4: LDA on one scenario — the weights by hand and from `LinearDiscriminantAnalysis`, projection direction versus decision boundary, predictions and interpretation. Part 5: the linear SVM — margin, soft-margin objective, $C$, support vectors, `SVC(kernel="linear")` in a scaling pipeline, both boundaries on the test data, reading a boundary off the coefficients (what PA 12.1 asks). Part 6: eight one-or-two-sentence conceptual questions. 20 `____` blanks (code and prose). No PCA. | `tools/build_week12_linear_classifiers.py` |
+| **Topic 12.3 Solutions** | `GSB5544_Topic_12_3_Linear_Classifiers_LDA_and_SVM-solution.ipynb` — blanks filled (bold in prose), answer key, one instructor note (run of show; what to say if a student asks about PCA), **executed** (simulated data, nothing downloaded). | `tools/build_week12_linear_classifiers.py` |
+| **PA 12.1** (student) | `GSB5544_PA_12_1_Linear_Classifiers_Decision_Boundaries.ipynb` (received as `Practice_Activity_9_1.ipynb`, renamed) — heart disease from `age` and `chol`: logistic regression, LDA, a tuned support vector classifier; the cholesterol at which the prediction changes for a 55-year-old; the three decision boundaries on one scatterplot. **Content kept as received.** | — |
+| **PA 12.1 Solutions** | `GSB5544_PA_12_1_Linear_Classifiers_Decision_Boundaries-solution.ipynb` — every question in five beats (approach, code, what it does, expected output, common mistakes). **Executed** against the live data. | `tools/build_week12_pas.py` |
+| **PA 12.2** (student) | `GSB5544_PA_12_2_Multiclass_Classification.ipynb` — chest-pain type (four classes) from `trtbps`, `chol`, `age`: 10-NN with per-class and macro scores, one-vs-rest logistic regressions, one-vs-one logistic regressions scored by ROC-AUC. **Kept as received.** | — |
+| **PA 12.2 Solutions** | `GSB5544_PA_12_2_Multiclass_Classification-solution.ipynb` — same five beats. **Executed** against the live data. | `tools/build_week12_pas.py` |
+
+### Headline numbers
+
+**Topic 12.3** (150 points per group, correlation 0.5 within groups, seeds 5544–5547, stratified 25 % test split `random_state=5544`). Distance / spread / ratio / LDA test accuracy: large spread, close means 1.60 / 1.95 / 0.82 / 0.60; large spread, far means 6.21 / 2.08 / 2.99 / 0.95; small spread, close means 1.61 / 0.51 / 3.14 / 0.95; small spread, far means 6.08 / 0.49 / 12.37 / 1.00 (designed ratios 0.75, 3, 3, 12). LDA on large spread, far means: weights (1.857, −0.967), intercept 0.446, identical by hand; test accuracy 0.947 (confusion `[[33, 4], [0, 38]]`). Scaled linear SVM, C = 1: test accuracy 0.960, 40 support vectors of 225; C = 0.01 → margin width 2.15, 160 support vectors; C = 100 → 0.47, 30. Boundary at x1 = 1: LDA x2 = 2.38, SVM 2.47.
+
+**PA 12.1** (204 patients, 115 with disease = 56.4 %; fitted on all rows, `y = 1` for Disease). The Disease group is younger (52.0 vs 56.1) with lower cholesterol (244 vs 254), so every weight is negative and disease is predicted **below** the cut-off. Logistic: score 3.240 − 0.0469 age − 0.0018 chol; cut-off for a 55-year-old 367.9; 90 % is never reached (algebra gives −852; P = 0.66 at chol 0). LDA: 368.2. SVC, C tuned by 5-fold CV over 0.001–100 (accuracy 0.564–0.569, baseline 0.564; C = 1 chosen): 312.7; 177 support vectors; C = 0.01 predicts Disease for everyone. Boundary slopes −26.0, −26.0, −17.6 mg/dl per year. Share classified correctly 0.578 / 0.578 / 0.593.
+
+**PA 12.2** (273 patients; cp 0 / 1 / 2 / 3 = 128 / 44 / 81 / 20; stratified 25 % test split `random_state=5544`, 69 test rows). 10-NN: accuracy 0.362 (always-type-0 0.464); macro precision / recall / F1 0.224 / 0.227 / 0.212; per class type 0 0.435 / 0.625 / 0.513, type 1 0.250 / 0.091 / 0.133, type 2 0.211 / 0.190 / 0.200, type 3 0 / 0 / 0 (never predicted; precision is 0/0). One-vs-rest logistic: types 3, 2, 1 never predicted; type 0 precision 0.522, recall 0.375, F1 0.436; test ROC-AUC 0.631 / 0.508 / 0.545 / 0.546 for types 3 / 2 / 1 / 0. One-vs-one, 5-fold CV ROC-AUC: 0 vs 1 0.638, 0 vs 2 0.586, 0 vs 3 0.641.
+
+### Rebuild
+
+```bash
+python3 tools/build_week12_linear_classifiers.py   # regenerate + execute Topic 12.3 (simulated data; no downloads)
+python3 tools/build_week12_pas.py                  # rebuild + execute the PA 12.1 and PA 12.2 solutions (reads both heart files from Dropbox)
+python3 tools/build_site.py                        # rebuild docs/index.html
+```
+
+## Project exploration (final project) — `sample_project/`
+
+The five notebooks below now live in `sample_project/`. Their generators still write to `week_12/` itself; change
+`WEEK` in the two scripts before re-running them.
 
 | Purpose | File | Built by |
 |---|---|---|

@@ -317,19 +317,79 @@
       ]
     },
     {
-      "label": "Week 12 — Project Exploration (final project)",
+      "label": "Week 12 — Linear Classifiers, Multiclass Classification, and Project Exploration",
       "items": [
         {
+          "title": "Topic 12.3 — Linear Classifiers: LDA and Support Vector Machines (the linear score and its decision boundary; LDA as distance between projected means relative to within-group variation; four simulated scenarios; projection direction vs boundary; soft-margin SVM, C and support vectors; eight conceptual questions)",
+          "student": "assignments/practice_activities/week_12/GSB5544_Topic_12_3_Linear_Classifiers_LDA_and_SVM-empty.ipynb",
+          "solution": "assignments/practice_activities/week_12/GSB5544_Topic_12_3_Linear_Classifiers_LDA_and_SVM-solution.ipynb",
+          "publish_solution": true
+        },
+        {
+          "title": "PA 12.1 — Linear Classifiers and Their Decision Boundaries (heart disease from age and cholesterol: logistic regression, LDA and a tuned support vector classifier; the cholesterol cut-off for a 55-year-old; three boundaries on one scatterplot)",
+          "student": "assignments/practice_activities/week_12/GSB5544_PA_12_1_Linear_Classifiers_Decision_Boundaries.ipynb",
+          "solution": "assignments/practice_activities/week_12/GSB5544_PA_12_1_Linear_Classifiers_Decision_Boundaries-solution.ipynb",
+          "publish_solution": true
+        },
+        {
+          "title": "PA 12.2 — Multiclass Classification (chest-pain type, four classes: 10-NN with per-class and macro scores, one-vs-rest logistic regressions, one-vs-one logistic regressions scored by ROC-AUC)",
+          "student": "assignments/practice_activities/week_12/GSB5544_PA_12_2_Multiclass_Classification.ipynb",
+          "solution": "assignments/practice_activities/week_12/GSB5544_PA_12_2_Multiclass_Classification-solution.ipynb",
+          "publish_solution": true
+        },
+        {
           "title": "Topic 12.1 — Project Exploration: NFL Running Backs and the Hall of Fame (ETV: extract, transform, visualize; SSVA: summary statistic → visualization → analysis; a 20-minute fill-in-and-discuss opener on the instructor's own project outline, four figures, six how-to-improve prompts)",
-          "student": "assignments/practice_activities/week_12/GSB5544_Topic_12_1_Project_Exploration_NFL_Hall_of_Fame-empty.ipynb",
-          "solution": "assignments/practice_activities/week_12/GSB5544_Topic_12_1_Project_Exploration_NFL_Hall_of_Fame-solution.ipynb",
+          "student": "assignments/practice_activities/week_12/sample_project/GSB5544_Topic_12_1_Project_Exploration_NFL_Hall_of_Fame-empty.ipynb",
+          "solution": "assignments/practice_activities/week_12/sample_project/GSB5544_Topic_12_1_Project_Exploration_NFL_Hall_of_Fame-solution.ipynb",
           "publish_solution": true
         },
         {
           "title": "Topic 12.2 — Extraction Walkthrough: Building the Week 12 Data Files from Their Sources (where the two CSVs came from — Wikipedia's inductee table and the nflverse season files — rebuilt live step by step; read-along with explain-step-by-step, write-the-code, fill-in-the-blank and discuss prompts; needs the internet)",
-          "student": "assignments/practice_activities/week_12/GSB5544_Topic_12_2_Extraction_Walkthrough_Building_the_NFL_Data_Files-empty.ipynb",
-          "solution": "assignments/practice_activities/week_12/GSB5544_Topic_12_2_Extraction_Walkthrough_Building_the_NFL_Data_Files-solution.ipynb",
+          "student": "assignments/practice_activities/week_12/sample_project/GSB5544_Topic_12_2_Extraction_Walkthrough_Building_the_NFL_Data_Files-empty.ipynb",
+          "solution": "assignments/practice_activities/week_12/sample_project/GSB5544_Topic_12_2_Extraction_Walkthrough_Building_the_NFL_Data_Files-solution.ipynb",
           "publish_solution": true
+        }
+      ]
+    },
+    {
+      "label": "Week 14 — Bagging and Boosting",
+      "items": [
+        {
+          "title": "Topic 14.1 — Bagging and Boosting: Many Trees Instead of One (the bootstrap, bagging by hand, random forests, gradient boosting and the learning rate, feature importances; Titanic data)",
+          "student": "assignments/practice_activities/week_14/GSB5544_Topic_14_1_Bagging_and_Boosting-empty.ipynb",
+          "solution": "assignments/practice_activities/week_14/GSB5544_Topic_14_1_Bagging_and_Boosting-solution.ipynb",
+          "publish_solution": true
+        },
+        {
+          "title": "PA 14.1 — Ensembles for House Prices (Ames: one tree, bagging, a tuned random forest, tuned gradient boosting, comparison with linear regression)",
+          "student": "assignments/practice_activities/week_14/GSB5544_PA_14_1_Ensembles_for_House_Prices.ipynb",
+          "solution": "assignments/practice_activities/week_14/GSB5544_PA_14_1_Ensembles_for_House_Prices-solution.ipynb",
+          "publish_solution": true
+        },
+        {
+          "title": "Lab 14 — Ensembles for Heart Attack Risk (bagged trees, random forest and gradient boosting against a tree and logistic regression; recall, precision, specificity; four hospital scenarios)",
+          "student": "assignments/practice_activities/week_14/GSB5544_Lab_14_Ensembles_for_Heart_Attack_Risk.ipynb"
+        }
+      ]
+    },
+    {
+      "label": "Week 15 — Principal Component Analysis",
+      "items": [
+        {
+          "title": "Topic 15.1 — Principal Component Analysis: Fewer Columns, Most of the Information (sum and difference of two variables, variance explained, loadings, scores, standardizing, PCA in a pipeline; Olympic gymnastics data)",
+          "student": "assignments/practice_activities/week_15/GSB5544_Topic_15_1_Principal_Component_Analysis-empty.ipynb",
+          "solution": "assignments/practice_activities/week_15/GSB5544_Topic_15_1_Principal_Component_Analysis-solution.ipynb",
+          "publish_solution": true
+        },
+        {
+          "title": "PA 15.1 — PCA for Penguins (units and standardizing, loadings, a score plot by species, PCA before a KNN classifier)",
+          "student": "assignments/practice_activities/week_15/GSB5544_PA_15_1_PCA_for_Penguins.ipynb",
+          "solution": "assignments/practice_activities/week_15/GSB5544_PA_15_1_PCA_for_Penguins-solution.ipynb",
+          "publish_solution": true
+        },
+        {
+          "title": "Lab 15 — Summarizing Houses with Principal Components (Ames: variance explained, interpreting components, principal components regression, four scenarios)",
+          "student": "assignments/practice_activities/week_15/GSB5544_Lab_15_Summarizing_Houses_with_Principal_Components.ipynb"
         }
       ]
     }

@@ -2,3 +2,5 @@
 .ipynb_checkpoints/
 __pycache__/
 exam_1/
+instructor/
+.env
