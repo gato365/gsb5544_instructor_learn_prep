@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-r"""Generate every Week 15 notebook (principal component analysis): topic, practice activity, lab, lab answer key.
+r"""Generate the Week 15, part 1 notebooks (principal component analysis): topic, practice activity, lab, lab answer key.
 
-Usage:  python3 tools/build_week15_pca.py            # write everything and execute the three solution notebooks
-        python3 tools/build_week15_pca.py --no-exec  # write without executing
+Usage:  python3 tools/build_week15_1_pca.py            # write everything and execute the three solution notebooks
+        python3 tools/build_week15_1_pca.py --no-exec  # write without executing
 
 Level: the course textbook (ds-ml-with-python.github.io/Course-Textbook) has no PCA chapter, so this week is written
 at the level of its modeling chapters: no matrix notation (a component is "a weighted sum of standardized
@@ -11,14 +11,14 @@ variables"), scikit-learn pipelines, cross-validation, a practice activity of si
 Data (all already used in the course, read live):
   Topic 15.1  Olympic men's all-around gymnastics (Topic 3.2, distances)   six event scores
   PA 15.1     Palmer penguins (Topic 11.1)                                  four body measurements, species
-  Lab 15      Ames housing (Weeks 9, 10 and PA 14.1)                        36 numeric features, SalePrice
+  Lab 15.1    Ames housing (Weeks 9, 10 and PA 14.1)                        36 numeric features, SalePrice
 
 Files written to assignments/practice_activities/week_15/:
   GSB5544_Topic_15_1_Principal_Component_Analysis-empty.ipynb / -solution.ipynb
   GSB5544_PA_15_1_PCA_for_Penguins.ipynb / -solution.ipynb
-  GSB5544_Lab_15_Summarizing_Houses_with_Principal_Components.ipynb
-  instructor/GSB5544_Lab_15_Summarizing_Houses_with_Principal_Components-answer_key.ipynb   (instructor/ is gitignored)
-The rubric and the quiz are written by tools/build_week14_15_canvas.py.
+  GSB5544_Lab_15_1_Summarizing_Houses_with_Principal_Components.ipynb
+  instructor/GSB5544_Lab_15_1_Summarizing_Houses_with_Principal_Components-answer_key.ipynb   (instructor/ is gitignored)
+The rubric and the quiz are written by the per-quiz scripts (tools/build_quiz_14_1.py, build_quiz_14_2.py, build_quiz_15_1.py).
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ would you compute?" before any PCA. Part 2 (12 min) is the whole idea in two var
 3–5 (20 min) are the three outputs students must be able to read: variance explained, loadings, scores. Part 6
 (5 min), Part 7 (8 min). There is no matrix notation anywhere, on purpose; "a weighted sum of standardized
 variables" is all a component needs to be at this level. The course textbook has no PCA chapter, so this notebook
-is the reading. PA 15.1 repeats the workflow on the penguins (where standardizing matters a great deal); Lab 15 on
+is the reading. PA 15.1 repeats the workflow on the penguins (where standardizing matters a great deal); Lab 15.1 on
 the Ames numeric features.
 """)
 
@@ -608,14 +608,14 @@ PA_TITLE = "# Practice Activity 15.1: PCA for Penguins"
 lab: list = []
 
 md(lab, r"""
-# Lab 15: Summarizing Houses with Principal Components — ANSWER KEY
+# Lab 15.1: Summarizing Houses with Principal Components — ANSWER KEY
 """)
 
 note(lab, r"""
 One complete, defensible path through the lab. PCA itself has no random element, so Parts 1–3 should match this key
 closely (signs of loadings may be flipped, and students who drop rows with missing values instead of imputing will
 differ slightly). Part 4 depends on folds and grids. Grade with the rubric at the end (also in
-`GSB5544_Lab_15_rubric.md`). The headline to expect: PC1 is a clear "size, quality and newness" index, but
+`GSB5544_Lab_15_1_rubric.md`). The headline to expect: PC1 is a clear "size, quality and newness" index, but
 principal components regression does not beat regression on the original variables. A submission that says so
 plainly should score higher than one that claims PCA improved the predictions.
 """)
@@ -868,7 +868,7 @@ deduct for PCA fitted outside the pipeline before cross-validation, and for clai
 predictions when the student's own table shows it did not.
 """)
 
-LAB_TITLE = "# Lab 15: Summarizing Houses with Principal Components"
+LAB_TITLE = "# Lab 15.1: Summarizing Houses with Principal Components"
 
 
 def lab_student(cells: list) -> list:
@@ -894,7 +894,7 @@ def main() -> None:
     save(stem_pa.with_suffix(".ipynb"), student(pa, PA_TITLE))
     save(stem_pa.with_name(stem_pa.name + "-solution.ipynb"), solution(pa))
 
-    stem_lab = WEEK / "GSB5544_Lab_15_Summarizing_Houses_with_Principal_Components"
+    stem_lab = WEEK / "GSB5544_Lab_15_1_Summarizing_Houses_with_Principal_Components"
     save(stem_lab.with_suffix(".ipynb"), student(lab_student(lab), LAB_TITLE, "*Write your answer here.*"))
     key = WEEK / "instructor" / (stem_lab.name + "-answer_key.ipynb")
     save(key, solution(lab))

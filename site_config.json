@@ -352,7 +352,7 @@
       ]
     },
     {
-      "label": "Week 14 — Bagging and Boosting",
+      "label": "Week 14 — Bagging and Boosting; Clustering",
       "items": [
         {
           "title": "Topic 14.1 — Bagging and Boosting: Many Trees Instead of One (the bootstrap, bagging by hand, random forests, gradient boosting and the learning rate, feature importances; Titanic data)",
@@ -367,8 +367,24 @@
           "publish_solution": true
         },
         {
-          "title": "Lab 14 — Ensembles for Heart Attack Risk (bagged trees, random forest and gradient boosting against a tree and logistic regression; recall, precision, specificity; four hospital scenarios)",
-          "student": "assignments/practice_activities/week_14/GSB5544_Lab_14_Ensembles_for_Heart_Attack_Risk.ipynb"
+          "title": "Lab 14.1 — Ensembles for Heart Attack Risk (bagged trees, random forest and gradient boosting against a tree and logistic regression; recall, precision, specificity; four hospital scenarios)",
+          "student": "assignments/practice_activities/week_14/GSB5544_Lab_14_1_Ensembles_for_Heart_Attack_Risk.ipynb"
+        },
+        {
+          "title": "Topic 14.2 — Clustering: Finding Groups Without a Target (k-means by hand and with scikit-learn, the elbow plot and silhouette score, standardizing, hierarchical clustering and the dendrogram; penguins data)",
+          "student": "assignments/practice_activities/week_14/GSB5544_Topic_14_2_Clustering-empty.ipynb",
+          "solution": "assignments/practice_activities/week_14/GSB5544_Topic_14_2_Clustering-solution.ipynb",
+          "publish_solution": true
+        },
+        {
+          "title": "PA 14.2 — Clustering Kobe Bryant's Games (k-means on six box-score statistics, naming clusters, choosing k, hierarchical clustering of seasons)",
+          "student": "assignments/practice_activities/week_14/GSB5544_PA_14_2_Clustering_Kobe_Bryant_Games.ipynb",
+          "solution": "assignments/practice_activities/week_14/GSB5544_PA_14_2_Clustering_Kobe_Bryant_Games-solution.ipynb",
+          "publish_solution": true
+        },
+        {
+          "title": "Lab 14.2 — Segmenting the Housing Market (Ames: choosing k, describing and naming segments, hierarchical clustering as a second opinion, four agency scenarios)",
+          "student": "assignments/practice_activities/week_14/GSB5544_Lab_14_2_Segmenting_the_Housing_Market.ipynb"
         }
       ]
     },
@@ -388,8 +404,8 @@
           "publish_solution": true
         },
         {
-          "title": "Lab 15 — Summarizing Houses with Principal Components (Ames: variance explained, interpreting components, principal components regression, four scenarios)",
-          "student": "assignments/practice_activities/week_15/GSB5544_Lab_15_Summarizing_Houses_with_Principal_Components.ipynb"
+          "title": "Lab 15.1 — Summarizing Houses with Principal Components (Ames: variance explained, interpreting components, principal components regression, four scenarios)",
+          "student": "assignments/practice_activities/week_15/GSB5544_Lab_15_1_Summarizing_Houses_with_Principal_Components.ipynb"
         }
       ]
     }

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-r"""Generate every Week 14 notebook (bagging and boosting): topic, practice activity, lab, lab answer key.
+r"""Generate the Week 14, part 1 notebooks (bagging and boosting): topic, practice activity, lab, lab answer key.
 
-Usage:  python3 tools/build_week14_ensembles.py            # write everything and execute the three solution notebooks
-        python3 tools/build_week14_ensembles.py --no-exec  # write without executing
+Usage:  python3 tools/build_week14_1_ensembles.py            # write everything and execute the three solution notebooks
+        python3 tools/build_week14_1_ensembles.py --no-exec  # write without executing
 
 Level: the course textbook (ds-ml-with-python.github.io/Course-Textbook) stops at multiclass classification and says
 random forests are beyond its scope, so this week is written at the level of its Chapter 15 (decision trees): light
@@ -11,14 +11,14 @@ mathematics, scikit-learn pipelines, cross-validation, a practice activity of fi
 Data (all already used in the course, read live):
   Topic 14.1  Titanic passengers and crew (PA 11.1)        classification: survived
   PA 14.1     Ames housing (Topic 9.x / 10.x, PA 10.1)     regression: SalePrice
-  Lab 14      heart-attack data (PA 12.2 and the classification lab)   classification: output
+  Lab 14.1    heart-attack data (PA 12.2 and the classification lab)   classification: output
 
 Files written to assignments/practice_activities/week_14/:
   GSB5544_Topic_14_1_Bagging_and_Boosting-empty.ipynb / -solution.ipynb
   GSB5544_PA_14_1_Ensembles_for_House_Prices.ipynb / -solution.ipynb
-  GSB5544_Lab_14_Ensembles_for_Heart_Attack_Risk.ipynb
-  instructor/GSB5544_Lab_14_Ensembles_for_Heart_Attack_Risk-answer_key.ipynb     (instructor/ is gitignored)
-The rubric and the quiz are written by tools/build_week14_15_canvas.py.
+  GSB5544_Lab_14_1_Ensembles_for_Heart_Attack_Risk.ipynb
+  instructor/GSB5544_Lab_14_1_Ensembles_for_Heart_Attack_Risk-answer_key.ipynb     (instructor/ is gitignored)
+The rubric and the quiz are written by the per-quiz scripts (tools/build_quiz_14_1.py, build_quiz_14_2.py, build_quiz_15_1.py).
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ any method. Parts 2–3 (15 min): draw one bootstrap sample at the board, then l
 by hand so `BaggingClassifier` holds no mystery. Part 4 (8 min). Part 5 (12 min): the update rule on the board with
 the three-number example, then the learning-rate figure. Parts 6–7 (7 min). The course textbook does not cover
 these methods (its trees chapter says random forests are beyond its scope), so this notebook is the reading.
-PA 14.1 repeats the workflow for a regression problem (Ames); Lab 14 for the heart-attack data.
+PA 14.1 repeats the workflow for a regression problem (Ames); Lab 14.1 for the heart-attack data.
 """)
 
 md(t, r"""
@@ -650,13 +650,13 @@ PA_TITLE = "# Practice Activity 14.1: Ensembles for House Prices"
 lab: list = []
 
 md(lab, r"""
-# Lab 14: Ensembles for Heart Attack Risk — ANSWER KEY
+# Lab 14.1: Ensembles for Heart Attack Risk — ANSWER KEY
 """)
 
 note(lab, r"""
 This key shows one complete, defensible path through the lab; it is not the only one. Students may choose a
 different metric, grid or seed, and their numbers will differ by a few points. Grade the reasoning and the process
-with the rubric at the end (also in `GSB5544_Lab_14_rubric.md`). The headline to expect: the ensembles clearly
+with the rubric at the end (also in `GSB5544_Lab_14_1_rubric.md`). The headline to expect: the ensembles clearly
 beat a single tree, and none of them clearly beats logistic regression on 273 patients. A submission that reports
 this honestly should score higher than one that declares the fanciest model the winner.
 """)
@@ -931,7 +931,7 @@ differ from this key; do deduct for conclusions the student's own numbers do not
 recommending boosting as "clearly best" when it is tied with logistic regression).
 """)
 
-LAB_TITLE = "# Lab 14: Ensembles for Heart Attack Risk"
+LAB_TITLE = "# Lab 14.1: Ensembles for Heart Attack Risk"
 
 
 def lab_student(cells: list) -> list:
@@ -958,7 +958,7 @@ def main() -> None:
     save(stem_pa.with_suffix(".ipynb"), student(pa, PA_TITLE))
     save(stem_pa.with_name(stem_pa.name + "-solution.ipynb"), solution(pa))
 
-    stem_lab = WEEK / "GSB5544_Lab_14_Ensembles_for_Heart_Attack_Risk"
+    stem_lab = WEEK / "GSB5544_Lab_14_1_Ensembles_for_Heart_Attack_Risk"
     save(stem_lab.with_suffix(".ipynb"), student(lab_student(lab), LAB_TITLE, "*Write your answer here.*"))
     key = WEEK / "instructor" / (stem_lab.name + "-answer_key.ipynb")
     save(key, solution(lab))
