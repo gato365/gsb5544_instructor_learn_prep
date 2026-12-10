@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Final Review Answer Key</title>
+<meta name="claude:search" content="The instructor answer key for a machine learning final exam review quiz board. Click any category and point value to see the question, the correct answer, acceptable alternatives, a short explanation and the learning objective, or show the whole key at once. A plain reference page with a small map of the board beside an answer card.">
+<style>
+/* The instructor's private window: a small map of the board on the left, the answer to the question on screen on the right. */
+:root{--bg:#f6f7fb;--panel:#ffffff;--ink:#15202b;--muted:#5b6777;--line:#d5dae6;--navy:#1a2c8c;--gold:#b97a00;--good:#1f8a4c;--live:#fff3cf}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1525;--panel:#182036;--ink:#eef1f8;--muted:#a3adc2;--line:#2c3757;--navy:#8fa6ff;--gold:#ffd45e;--good:#5fd391;--live:#3a3113}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:1.25rem;margin:0}.sp{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 10px}
+.status{font-size:.9rem;color:var(--muted)}.status b{color:var(--good)}
+.layout{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.layout{grid-template-columns:1fr}}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.map .c{font-size:.62rem;text-align:center;color:var(--muted);line-height:1.15;padding-bottom:2px;word-break:break-word}
+.map button{padding:5px 0;font-size:.8rem;font-weight:700;color:var(--navy)}
+.map button.done{opacity:.4;text-decoration:line-through}
+.map button.cur{background:var(--gold);color:#1a1a1a;border-color:var(--gold)}
+.map button.all::after{content:"★";font-size:.7em;margin-left:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card.live{box-shadow:0 0 0 3px var(--gold)}
+.meta{color:var(--navy);font-weight:700;font-size:.9rem}
+.q{font-size:1.1rem;margin:6px 0 12px}.q code{background:var(--bg);padding:0 .3em;border-radius:4px}
+.q table{border-collapse:collapse;margin-top:6px;font-size:.9rem}.q td,.q th{border:1px solid var(--line);padding:2px 10px;text-align:center}
+.a{font-size:1.35rem;font-weight:700;color:var(--good);line-height:1.3}
+dl{margin:12px 0 0;display:grid;grid-template-columns:8.5rem 1fr;gap:6px 12px}dt{color:var(--muted);font-size:.85rem;padding-top:2px}dd{margin:0}
+.flag{display:inline-block;background:var(--live);border:1px solid var(--gold);border-radius:6px;padding:0 8px;font-size:.85rem;margin-left:6px}
+.all h2{font-size:1rem;margin:18px 0 6px;color:var(--navy)}
+.all .card{margin-bottom:8px}
+@media print{header button,.layout{display:none} .all{display:block!important}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="h1">Answer key</h1><span class="status" id="status"></span><span class="sp"></span>
+    <label><input type="checkbox" id="follow" checked> Follow the game</label>
+    <button id="toggleAll">Show the whole key</button><button id="print">Print</button></header>
+  <div class="layout"><div><div class="map" id="map"></div><p class="status" style="margin-top:10px">★ = all-team challenge. Struck through = already played. Click any value to see its answer.</p></div>
+    <div id="detail"></div></div>
+  <div class="all" id="all" style="display:none"></div>
+</main>
+<script>
+// Which question set: answers.html (standard) or answers.html?set=challenge
+var SET = (new URLSearchParams(location.search).get("set") || "standard").replace(/[^a-z]/g, "") === "challenge" ? "challenge" : "standard";
+document.write('<script src="questions_' + SET + '.js"><\/script>');
+</script>
+<script>
+"use strict";
+// Uses the same bank as the game (a bank loaded into the game from a file is picked up from the browser's storage).
+let BANK = window.QUESTION_BANK;
+try { const b = localStorage.getItem("mlqb_bank_v1_" + SET); if (b) BANK = JSON.parse(b); } catch (e) {}
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const byId = id => id === "tiebreaker" ? BANK.tiebreaker : BANK.questions.find(q => q.id === id);
+let shown = null, liveId = null, done = [], lastTs = 0;
+
+function card(q, live) {
+  return `<div class="card ${live ? "live" : ""}"><div class="meta">${esc(q.category)}${q.points ? " · " + q.points : ""}${q.all_team ? `<span class="flag">all-team challenge</span>` : ""}${live ? `<span class="flag">on screen now</span>` : ""}</div>
+    <div class="q">${q.question}</div><div class="a">${esc(q.answer)}</div>
+    <dl><dt>Also accept</dt><dd>${q.alternatives.length ? q.alternatives.map(esc).join(" · ") : "–"}</dd>
+        <dt>Explanation</dt><dd>${esc(q.explanation)}</dd><dt>Objective</dt><dd>${esc(q.objective)}</dd><dt>Review topic</dt><dd>${esc(q.review_topic)}</dd></dl></div>`;
+}
+function drawMap() {
+  $("#map").innerHTML = BANK.categories.map(c => `<div class="c">${esc(c)}</div>`).join("") + BANK.point_values.map(v => BANK.categories.map(c => {
+    const q = BANK.questions.find(x => x.category === c && x.points === v);
+    return q ? `<button data-q="${q.id}" class="${done.includes(q.id) ? "done" : ""} ${q.id === shown ? "cur" : ""} ${q.all_team ? "all" : ""}">${v}</button>` : "<span></span>"; }).join("")).join("");
+  document.querySelectorAll("#map button").forEach(b => b.onclick = () => { shown = b.dataset.q; draw(); });
+}
+function draw() {
+  drawMap();
+  const q = shown ? byId(shown) : null;
+  $("#detail").innerHTML = q ? card(q, shown === liveId) : `<div class="card"><p class="status">No question is open in the game. Click a value on the left to look one up, or open a question on the board and it will appear here.</p></div>`
+    + (BANK.tiebreaker ? `<p class="status" style="margin-top:10px">Tiebreaker:</p>` + card(BANK.tiebreaker, false) : "");
+}
+function receive(m) {            // a message from the game: which question is on screen
+  if (!m || m.ts <= lastTs) return; lastTs = m.ts; done = m.done || []; liveId = m.id;
+  $("#status").innerHTML = m.id ? `<b>●</b> connected · question open` : `<b>●</b> connected · board showing`;
+  if ($("#follow") && $("#follow").checked && m.id) shown = m.id;
+  draw();
+}
+window.addEventListener("message", e => { if (e.data && e.data.mlqb) receive(e.data.mlqb); });
+setInterval(() => { try { receive(JSON.parse(localStorage.getItem("mlqb_live_" + SET))); } catch (e) {} }, 400);
+try { if (window.opener) window.opener.postMessage("mlqb-hello", "*"); } catch (e) {}
+
+$("#all").innerHTML = BANK.categories.map(c => `<h2>${esc(c)}</h2>` + BANK.questions.filter(q => q.category === c).map(q => card(q, false)).join("")).join("")
+  + (BANK.tiebreaker ? `<h2>Tiebreaker</h2>` + card(BANK.tiebreaker, false) : "");
+$("#toggleAll").onclick = () => { const a = $("#all"), on = a.style.display === "none"; a.style.display = on ? "block" : "none"; $("#toggleAll").textContent = on ? "Hide the whole key" : "Show the whole key"; };
+const HOSTED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+if (HOSTED) { $("#print").remove(); $("#follow").parentElement.remove(); $("#status").textContent = "Click the tile being played to see its answer."; }
+else { $("#print").onclick = () => { $("#all").style.display = "block"; window.print(); };
+  $("#status").textContent = "Not connected yet: open this window from the game's “Answer window” button."; }
+document.getElementById("h1").textContent = "Answer key: " + (SET === "challenge" ? "challenge set" : "standard set");
+draw();
+</script>
+</body>
+</html>

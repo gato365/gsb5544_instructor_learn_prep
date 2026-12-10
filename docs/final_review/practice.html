@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Final Review Practice</title>
+<style>
+/* A study page: filters across the top, one card per question. Type an answer, check it, read the solution. */
+:root{--bg:#f4f6fb;--panel:#ffffff;--ink:#15202b;--muted:#5b6777;--line:#d5dae6;--navy:#1a2c8c;--gold:#b97a00;--good:#1f8a4c;--bad:#c0392b;
+  --goodbg:#e6f6ec;--badbg:#fdecea;--chip:#e9edfb}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1525;--panel:#182036;--ink:#eef1f8;--muted:#a3adc2;--line:#2c3757;--navy:#9db0ff;--gold:#ffd45e;--good:#5fd391;--bad:#ff8b7e;
+  --goodbg:#143523;--badbg:#3d1c19;--chip:#232d4d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.7rem;margin:0 0 4px}.lede{color:var(--muted);margin:0 0 16px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,button,textarea{font:inherit}
+select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);max-width:100%}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px}
+button.primary{background:var(--navy);border-color:var(--navy);color:var(--bg);font-weight:700}
+.score{margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;font-size:.95rem;color:var(--muted)}.score b{color:var(--ink)}
+.track{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.track div{height:100%;background:var(--good);width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.card.ok{border-color:var(--good)}.card.no{border-color:var(--bad)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chip{background:var(--chip);color:var(--navy);border-radius:99px;padding:1px 10px;font-size:.8rem;font-weight:700}
+.q{font-size:1.1rem;margin:0 0 10px}.q code{background:var(--bg);padding:0 .3em;border-radius:4px;font-size:.92em}
+.q table{border-collapse:collapse;margin-top:8px;font-size:.95rem}.q td,.q th{border:1px solid var(--line);padding:3px 12px;text-align:center}
+textarea{width:100%;min-height:2.6em;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.verdict{font-weight:700;padding:6px 10px;border-radius:8px;margin-top:10px}
+.verdict.ok{background:var(--goodbg);color:var(--good)}.verdict.no{background:var(--badbg);color:var(--bad)}
+.sol{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.sol .a{font-weight:700;color:var(--good);font-size:1.08rem}
+.sol p{margin:6px 0}.small{color:var(--muted);font-size:.9rem}
+table.cat{border-collapse:collapse;width:100%;font-size:.95rem}table.cat td,table.cat th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+details.summary{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+details.summary summary{cursor:pointer;font-weight:700}
+a{color:var(--navy)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Machine Learning Final Review: Practice</h1>
+  <p class="lede">Type a short answer, press <b>Check</b>, and compare with the solution. There are two sets of 42 questions: the standard set and a harder challenge set. Nothing is submitted or recorded anywhere except in this browser, so you can practice as often as you like.</p>
+
+  <div class="bar">
+    <div class="filters">
+      <label>Set <select id="fset"><option value="standard">Standard (42)</option><option value="challenge">Challenge (42)</option><option value="both">Both (84)</option></select></label>
+      <label>Category <select id="fcat"></select></label>
+      <label>Show <select id="fshow"><option value="all">all questions</option><option value="todo">not yet answered</option><option value="missed">ones I missed</option></select></label>
+      <button id="shuffle">Shuffle</button><button id="reset">Start over</button>
+    </div>
+    <div class="score"><span>Answered <b id="sdone">0</b> of <b id="stotal">0</b></span><span>Correct <b id="sright">0</b></span><span>Score <b id="spct">–</b></span></div>
+    <div class="track"><div id="bar"></div></div>
+  </div>
+
+  <details class="summary"><summary>My results by category</summary><div id="bycat"></div></details>
+  <div id="cards"></div>
+  <p class="small">How answers are checked: the page looks for the key idea or number in what you typed. It can be wrong in both directions, so always read the solution, and use “I had it right” or “I missed it” to correct the mark.</p>
+</main>
+
+<script src="questions_standard.js"></script>
+<script src="questions_challenge.js"></script>
+<script>
+"use strict";
+const BANKS = window.QUESTION_BANKS, STORE = "mlqb_practice_v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ALL = ["standard", "challenge"].flatMap(set => BANKS[set].questions.map(q => ({ ...q, set, uid: set + ":" + q.id })));
+let state = { answers: {}, marks: {}, order: null, fset: "standard", fcat: "all", fshow: "all" };   // marks: uid -> "ok" | "no"
+try { Object.assign(state, JSON.parse(localStorage.getItem(STORE)) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
+
+// The grading rule (the same rule is tested in make_questions.py): the answer must contain a term from every group.
+function matches(key, text) {
+  const t = text.toLowerCase().replace(/,/g, "");
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&");
+  const hit = term => { const whole = term.endsWith("$"); term = term.replace(/\$+$/, "").toLowerCase(); const e = escRe(term);
+    if (/^[\d.\/]+$/.test(term)) return new RegExp("(?<![\\d.])" + e + "(?!\\d)").test(t);
+    if (whole || term.length === 1) return new RegExp("(?<![a-z0-9])" + e + "(?![a-z0-9])").test(t);
+    return new RegExp("(?<![a-z0-9])" + e).test(t); };
+  return key.every(group => group.some(hit));
+}
+
+function visible() {
+  let qs = ALL.filter(q => (state.fset === "both" || q.set === state.fset) && (state.fcat === "all" || q.category === state.fcat));
+  if (state.fshow === "todo") qs = qs.filter(q => !state.marks[q.uid]);
+  if (state.fshow === "missed") qs = qs.filter(q => state.marks[q.uid] === "no");
+  if (state.order) { const pos = new Map(state.order.map((u, i) => [u, i])); qs.sort((a, b) => (pos.get(a.uid) ?? 1e9) - (pos.get(b.uid) ?? 1e9)); }
+  return qs;
+}
+function inScope() { return ALL.filter(q => (state.fset === "both" || q.set === state.fset) && (state.fcat === "all" || q.category === state.fcat)); }
+
+function cardHTML(q) {
+  const mark = state.marks[q.uid], typed = state.answers[q.uid] || "";
+  return `<div class="card ${mark || ""}" data-uid="${q.uid}">
+    <div class="meta"><span class="chip">${esc(q.category)}</span><span class="chip">${q.points}</span><span class="chip">${q.set === "challenge" ? "Challenge" : "Standard"}</span></div>
+    <div class="q">${q.question}</div>
+    <textarea aria-label="Your answer" placeholder="Type your answer">${esc(typed)}</textarea>
+    <div class="row"><button class="primary" data-act="check">Check</button><button data-act="show">Show solution</button></div>
+    ${mark ? `<div class="verdict ${mark}">${mark === "ok" ? "✓ Marked correct" : "✗ Marked as missed"}</div>
+      <div class="sol"><div class="a">${esc(q.answer)}</div><p>${esc(q.explanation)}</p>
+        <p class="small">Also accepted: ${q.alternatives.length ? q.alternatives.map(esc).join(" · ") : "–"}<br>Skill: ${esc(q.objective)}</p>
+        <div class="row"><span class="small">Did the page get it wrong?</span><button data-act="ok">I had it right</button><button data-act="no">I missed it</button><button data-act="clear">Try again</button></div></div>` : ""}
+  </div>`;
+}
+function render() {
+  $("#fset").value = state.fset; $("#fshow").value = state.fshow;
+  const cats = BANKS.standard.categories;
+  $("#fcat").innerHTML = `<option value="all">all categories</option>` + cats.map(c => `<option ${state.fcat === c ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const qs = visible();
+  $("#cards").innerHTML = qs.length ? qs.map(cardHTML).join("") : `<div class="card"><p class="small">Nothing to show with these filters. ${state.fshow === "missed" ? "You have not missed any here." : state.fshow === "todo" ? "You have answered them all." : ""}</p></div>`;
+  const scope = inScope(), done = scope.filter(q => state.marks[q.uid]), right = done.filter(q => state.marks[q.uid] === "ok");
+  $("#sdone").textContent = done.length; $("#stotal").textContent = scope.length; $("#sright").textContent = right.length;
+  $("#spct").textContent = done.length ? Math.round(100 * right.length / done.length) + "%" : "–";
+  $("#bar").style.width = (scope.length ? 100 * done.length / scope.length : 0) + "%";
+  const sets = state.fset === "both" ? ["standard", "challenge"] : [state.fset];
+  $("#bycat").innerHTML = `<table class="cat"><tr><th>Category</th><th>Answered</th><th>Correct</th><th>Score</th></tr>` + cats.map(c => {
+    const s = ALL.filter(q => q.category === c && sets.includes(q.set)), d = s.filter(q => state.marks[q.uid]), r = d.filter(q => state.marks[q.uid] === "ok");
+    return `<tr><td>${esc(c)}</td><td>${d.length} of ${s.length}</td><td>${r.length}</td><td>${d.length ? Math.round(100 * r.length / d.length) + "%" : "–"}</td></tr>`; }).join("") + `</table>`;
+}
+$("#cards").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const card = b.closest(".card"), uid = card.dataset.uid, q = ALL.find(x => x.uid === uid), text = card.querySelector("textarea").value.trim(), act = b.dataset.act;
+  state.answers[uid] = text;
+  if (act === "check") { if (!text) { card.querySelector("textarea").focus(); return; } state.marks[uid] = matches(q.key, text) ? "ok" : "no"; }
+  else if (act === "show") state.marks[uid] = state.marks[uid] || (text && matches(q.key, text) ? "ok" : "no");
+  else if (act === "ok" || act === "no") state.marks[uid] = act;
+  else if (act === "clear") { delete state.marks[uid]; state.answers[uid] = ""; }
+  save();
+  // redraw only this card, so the page does not jump while you work down the list
+  const tmp = document.createElement("div"); tmp.innerHTML = cardHTML(q); card.replaceWith(tmp.firstElementChild);
+  renderCounts();
+});
+function renderCounts() { const y = window.scrollY, cards = $("#cards").innerHTML; render(); $("#cards").innerHTML = cards; window.scrollTo(0, y); }
+$("#cards").addEventListener("input", e => { if (e.target.tagName === "TEXTAREA") { state.answers[e.target.closest(".card").dataset.uid] = e.target.value; save(); } });
+$("#cards").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && e.target.tagName === "TEXTAREA") { e.preventDefault(); e.target.closest(".card").querySelector('[data-act="check"]').click(); } });
+$("#fset").onchange = e => { state.fset = e.target.value; save(); render(); };
+$("#fcat").onchange = e => { state.fcat = e.target.value === "all categories" ? "all" : e.target.value; save(); render(); };
+$("#fshow").onchange = e => { state.fshow = e.target.value; save(); render(); };
+$("#shuffle").onclick = () => { const u = ALL.map(q => q.uid); for (let i = u.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [u[i], u[j]] = [u[j], u[i]]; } state.order = u; save(); render(); };
+let armed = false;
+$("#reset").onclick = () => { if (!armed) { armed = true; $("#reset").textContent = "Click again to erase my answers"; setTimeout(() => { armed = false; $("#reset").textContent = "Start over"; }, 4000); return; }
+  state.answers = {}; state.marks = {}; state.order = null; armed = false; $("#reset").textContent = "Start over"; save(); render(); };
+render();
+</script>
+</body>
+</html>

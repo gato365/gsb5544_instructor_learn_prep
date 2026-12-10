@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Final Review Board</title>
+<meta name="claude:search" content="A team quiz board for reviewing a machine learning course before the final exam. An instructor sets up teams, picks tiles from six categories worth 100 to 700 points, runs a countdown timer, marks answers and tracks scores, then sees rankings and a learning summary. Navy and gold game-show style board, like a classroom trivia or quiz-show review game.">
+<style>
+/* Projector first: one screen at a time (setup, board, question, results, summary), navy and gold, large type. */
+:root{--navy:#0c1746;--tile:#1a2c8c;--tile-hi:#2540c4;--head:#1e2d73;--gold:#ffd45e;--ink:#ffffff;--muted:#b9c2ea;
+  --line:#33427f;--good:#3ecf7a;--bad:#ff6b6b;--warn:#ffb347;--panel:#111d55;font-size:clamp(15px,1.15vw,22px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--navy);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--head);color:var(--ink);border-radius:.5rem;padding:.45rem .8rem}
+button:hover{background:var(--tile-hi)} button:disabled{opacity:.4;cursor:default}
+button.gold{background:var(--gold);color:#1a1a1a;border-color:var(--gold);font-weight:700}
+button.good{background:var(--good);color:#06280f;border-color:var(--good);font-weight:700}
+button.bad{background:var(--bad);color:#3a0606;border-color:var(--bad);font-weight:700}
+button.ghost{background:transparent}
+main{padding:1rem 1.4rem 1.4rem;max-width:1800px;margin:0 auto;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:1.7rem;margin:0}.sub{color:var(--muted);margin:.2rem 0 0}
+.bar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.8rem}.bar .sp{flex:1}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.3rem .9rem}
+.pill b{color:var(--gold)}
+/* board */
+.board{display:grid;gap:.45rem;grid-template-columns:repeat(6,minmax(0,1fr))}
+.cat{background:var(--head);border-radius:.6rem;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:.9rem .4rem;min-height:4.6rem;font-size:1.05rem}
+.tile{background:var(--tile);border:0;border-radius:.6rem;color:var(--gold);font-weight:800;font-size:2rem;padding:.55rem 0;transition:transform .12s,background .12s}
+.tile:hover:not(:disabled){background:var(--tile-hi);transform:scale(1.03)}
+.tile:disabled{background:#131d4f;color:#4a5796;opacity:1;font-size:1.2rem}
+/* scores */
+.scores{display:grid;gap:.6rem;margin-top:.9rem;border-top:1px solid var(--line);padding-top:.8rem}
+.team{text-align:center;border-radius:.7rem;padding:.4rem .3rem;border:2px solid transparent}
+.team.on{border-color:var(--gold);background:var(--panel)}
+.team .nm{font-size:1.15rem}.team .sc{font-size:2.3rem;font-weight:800;color:var(--gold);line-height:1.1;cursor:pointer}
+.team .adj button{padding:.05rem .5rem;font-size:.8rem}
+.team .who{color:var(--muted);font-size:.8rem;min-height:1em}
+/* question */
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1.2rem;align-items:start}
+@media (max-width:900px){.qwrap{grid-template-columns:1fr}.board{font-size:.8rem}}
+.qcard{background:var(--tile);border-radius:1rem;padding:1.6rem 2rem;min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+.qmeta{color:var(--gold);font-weight:700;letter-spacing:.03em;margin-bottom:.6rem}
+.qtext{font-size:clamp(1.5rem,2.6vw,3.1rem);line-height:1.25;font-weight:600}
+.qtext code{background:#0c1746;padding:.05em .3em;border-radius:.25em;font-size:.82em}
+.qtext table{border-collapse:collapse;margin:.7rem 0 0;font-size:.6em}.qtext td,.qtext th{border:1px solid var(--muted);padding:.2em .7em;text-align:center}
+.badge{display:inline-block;background:var(--gold);color:#1a1a1a;border-radius:.4rem;padding:.1rem .6rem;font-weight:800;margin-left:.6rem}
+.answer{margin-top:1.2rem;border-top:2px solid var(--gold);padding-top:.9rem}
+.answer .a{font-size:clamp(1.2rem,1.9vw,2.2rem);color:var(--gold);font-weight:700;line-height:1.25}
+.answer .e{color:var(--ink);margin-top:.5rem;font-size:1.15rem;line-height:1.4}
+.side{display:flex;flex-direction:column;gap:.55rem}
+.timer{font-size:5.2rem;font-weight:800;text-align:center;background:var(--panel);border-radius:1rem;padding:.2rem 0;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--warn)}.timer.out{color:var(--bad)}
+.side h3{margin:.5rem 0 0;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:.4rem;flex-wrap:wrap}.row>*{flex:1}
+.note{color:var(--muted);font-size:.9rem}
+/* setup */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.9rem;padding:1rem 1.2rem;margin-bottom:.9rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.9rem}
+label{display:block;font-weight:600;margin-bottom:.2rem}
+input[type=text],input[type=number],select,textarea{width:100%;background:#0c1746;color:var(--ink);border:1px solid var(--line);border-radius:.45rem;padding:.4rem .55rem}
+textarea{min-height:5.5rem;resize:vertical}
+.chk{display:flex;gap:.5rem;align-items:center;font-weight:600;margin:.3rem 0}.chk input{width:1.1rem;height:1.1rem}
+/* results and summary */
+table.t{border-collapse:collapse;width:100%;margin:.5rem 0}table.t td,table.t th{border-bottom:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+table.t th{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.win{text-align:center;padding:1.4rem 0}.win .big{font-size:clamp(2.4rem,5vw,5rem);font-weight:800;color:var(--gold)}
+.ok{color:var(--good)}.no{color:var(--bad)}.dim{color:var(--muted)}
+.confetti{position:fixed;top:-2vh;width:.7rem;height:1.1rem;opacity:.9;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+details{border-bottom:1px solid var(--line);padding:.45rem 0}summary{cursor:pointer}
+.dlg{position:fixed;inset:0;background:rgba(5,9,30,.72);display:flex;align-items:center;justify-content:center;z-index:50}
+.dlg .box{background:var(--panel);border:1px solid var(--gold);border-radius:1rem;padding:1.3rem 1.5rem;max-width:32rem;width:calc(100% - 2rem);font-size:1.15rem}
+.dlg .box p{margin:0 0 1rem}.dlg input{margin-bottom:1rem;font-size:1.4rem}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--gold);color:#1a1a1a;border-radius:.6rem;padding:.5rem 1rem;font-weight:700;z-index:60}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Which question set: index.html (standard) or index.html?set=challenge
+var SET = (new URLSearchParams(location.search).get("set") || "standard").replace(/[^a-z]/g, "") === "challenge" ? "challenge" : "standard";
+document.write('<script src="questions_' + SET + '.js"><\/script>');
+</script>
+<script>
+"use strict";
+// ============================== data and saved state ==============================
+const SAVE = "mlqb_save_v1_" + SET, LIVE = "mlqb_live_" + SET, BANKKEY = "mlqb_bank_v1_" + SET;
+let BANK = window.QUESTION_BANK || null;
+try { const b = localStorage.getItem(BANKKEY); if (b) BANK = JSON.parse(b); } catch (e) {}
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const byId = id => id === "tiebreaker" ? BANK.tiebreaker : BANK.questions.find(q => q.id === id);
+let S = null;                    // game state (saved after every change)
+let tick = null, remaining = 0, running = false, answersWin = null, audio = null;
+const HOSTED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();   // inside a hosted frame: no pop-ups, downloads or printing
+// In-page dialogs (browser confirm / prompt boxes are not available on every host).
+function dialog(msg, opt = {}) { const ok = opt.ok || "OK", cancel = opt.cancel === undefined ? "Cancel" : opt.cancel, input = opt.input === undefined ? null : opt.input;
+  return new Promise(res => { const d = document.createElement("div"); d.className = "dlg";
+    d.innerHTML = `<div class="box" role="dialog" aria-modal="true"><p>${esc(msg)}</p>${input !== null ? `<input type="number" id="dlgin" value="${esc(input)}">` : ""}<div class="row">${cancel ? `<button id="dlgno">${esc(cancel)}</button>` : ""}<button class="gold" id="dlgok">${esc(ok)}</button></div></div>`;
+    document.body.appendChild(d); const done = v => { d.remove(); res(v); };
+    $("#dlgok", d).onclick = () => done(input !== null ? $("#dlgin", d).value : true);
+    if (cancel) $("#dlgno", d).onclick = () => done(input !== null ? null : false);
+    (input !== null ? $("#dlgin", d) : $("#dlgok", d)).focus(); }); }
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+
+function fresh(cfg) {
+  const n = cfg.teams.length;
+  return { cfg, scores: Array(n).fill(0), correct: Array(n).fill(0), asked: Array(n).fill(0), spokes: Array(n).fill(0),
+           turn: 0, tiles: {}, hist: [], screen: "board", cur: null, started: new Date().toISOString() };
+}
+function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} live(); }
+function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } }
+function live() {                // tell the answer window what is on screen
+  const msg = { id: S && S.cur ? S.cur.id : null, revealed: !!(S && S.cur && S.cur.revealed), team: S && S.cur ? S.cur.team : null,
+                done: S ? Object.keys(S.tiles) : [], ts: Date.now() };
+  try { localStorage.setItem(LIVE, JSON.stringify(msg)); } catch (e) {}
+  try { if (answersWin && !answersWin.closed) answersWin.postMessage({ mlqb: msg }, "*"); } catch (e) {}
+}
+function values() { return BANK.point_values.slice(0, S.cfg.rows); }
+function activeQuestions() { const v = values(); return BANK.questions.filter(q => v.includes(q.points)); }
+function snapshot() { S.hist.push(JSON.stringify({ scores: S.scores, correct: S.correct, asked: S.asked, spokes: S.spokes, turn: S.turn, tiles: S.tiles })); if (S.hist.length > 60) S.hist.shift(); }
+function undo() { if (!S.hist.length) return; Object.assign(S, JSON.parse(S.hist.pop())); S.cur = null; S.screen = "board"; stopTimer(); save(); render(); }
+function beep(freq, ms) {
+  if (!S || !S.cfg.sound) return;
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = freq; o.connect(g); g.connect(audio.destination); g.gain.value = .08; o.start(); o.stop(audio.currentTime + ms / 1000); } catch (e) {}
+}
+
+// ============================== setup screen ==============================
+function renderSetup() {
+  const saved = loadSaved();
+  $("#app").innerHTML = `
+  <div class="bar"><div><h1>${esc(BANK ? BANK.title : "Review Board")}</h1><p class="sub">Team quiz board · ${BANK ? BANK.questions.length : 0} questions in ${BANK ? BANK.categories.length : 0} categories</p></div>
+    <span class="sp"></span>${saved && saved.screen !== "setup" ? `<button class="gold" id="resume">Resume saved game</button>` : ""}
+    <button id="openAns">${HOSTED ? "Where are the answers?" : "Open answer window"}</button></div>
+  ${BANK ? "" : `<div class="panel no">The question file was not found next to this page. Load a question file below.</div>`}
+  <div class="panel"><div class="grid2">
+    <div><label for="nteams">Number of teams</label><select id="nteams">${[2, 3, 4, 5, 6].map(n => `<option ${n === 4 ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div><label for="time">Seconds per question</label><select id="time">${[20, 30, 45, 60, 90].map(n => `<option ${n === 30 ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div><label for="rows">Board size</label><select id="rows"><option value="7">6 × 7 (42 questions, 100–700)</option><option value="6">6 × 6 (36 questions, 100–600)</option></select></div>
+    <div><label class="chk"><input type="checkbox" id="steal" checked> Allow steals after a wrong answer</label>
+         <label class="chk"><input type="checkbox" id="negative"> Wrong answers lose points</label>
+         <label class="chk"><input type="checkbox" id="sound"> Sound effects</label></div>
+  </div></div>
+  <div class="panel"><label>Teams <span class="note">(names are enough; rosters are optional, one student per line)</span></label><div class="grid2" id="teams"></div></div>
+  <div class="panel"><div class="grid2">
+    <div><label for="students">Optional: paste student names to assign at random</label><textarea id="students" placeholder="One name per line, or separated by commas"></textarea>
+      <button id="assign">Assign randomly to teams</button></div>
+    <div><label for="prize">Prize announcement (shown with the winners)</label><textarea id="prize">Winning team: Scout Coffee gift cards. Runner-up: SLO Donut Co. gift cards.</textarea>
+      <label for="bankfile" style="margin-top:.5rem">Replace the question bank (a questions .json file)</label><input type="file" id="bankfile" accept=".json,application/json">
+      <button class="ghost" id="bankreset" style="margin-top:.4rem">Use the built-in bank</button></div>
+  </div></div>
+  <div class="panel note">This is the <b style="color:var(--gold)">${SET === "challenge" ? "challenge (harder)" : "standard"}</b> question set.
+    <a style="color:var(--gold)" href="index.html${SET === "challenge" ? "" : "?set=challenge"}">Switch to the ${SET === "challenge" ? "standard" : "challenge"} set</a> ·
+    <a style="color:var(--gold)" href="practice.html">Student practice page</a> · <a style="color:var(--gold)" href="answers.html?set=${SET}">Answer key</a></div>
+  <div class="bar"><button class="gold" id="start" style="font-size:1.3rem;padding:.6rem 1.6rem" ${BANK ? "" : "disabled"}>Start game</button>
+    <span class="note">Everything is saved in this browser automatically. Space starts and pauses the timer; R reveals the answer.</span></div>`;
+  const drawTeams = () => { const n = +$("#nteams").value, old = [...document.querySelectorAll("#teams .tm")].map(d => [$("input", d).value, $("textarea", d).value]);
+    $("#teams").innerHTML = Array.from({ length: n }, (_, i) => `<div class="tm"><input type="text" value="${esc(old[i] ? old[i][0] : "Team " + (i + 1))}" aria-label="Team ${i + 1} name">
+      <textarea aria-label="Team ${i + 1} roster" placeholder="Roster (optional)">${esc(old[i] ? old[i][1] : "")}</textarea></div>`).join(""); };
+  drawTeams(); $("#nteams").onchange = drawTeams;
+  $("#assign").onclick = () => { const names = $("#students").value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean); if (!names.length) return;
+    for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+    const boxes = [...document.querySelectorAll("#teams textarea")]; boxes.forEach(b => b.value = "");
+    names.forEach((nm, i) => { const b = boxes[i % boxes.length]; b.value += (b.value ? "\n" : "") + nm; }); };
+  $("#bankfile").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const b = JSON.parse(t);
+    if (!b.questions || !b.categories) throw new Error("not a question bank"); b.questions.forEach(q => q.all_team = !!q.all_team); BANK = b; localStorage.setItem(BANKKEY, t); renderSetup(); }).catch(err => dialog("Could not read that file: " + err.message, { cancel: null })); };
+  $("#bankreset").onclick = () => { localStorage.removeItem(BANKKEY); BANK = window.QUESTION_BANK || null; renderSetup(); };
+  $("#openAns").onclick = openAnswers;
+  if ($("#resume")) $("#resume").onclick = () => { S = saved; if (S.screen === "q") S.screen = "board", S.cur = null; render(); };
+  $("#start").onclick = async () => {
+    if (saved && saved.screen !== "setup" && !(await dialog("Starting a new game replaces the saved one. Continue?", { ok: "Start new game" }))) return;
+    const teams = [...document.querySelectorAll("#teams .tm")].map((d, i) => ({ name: $("input", d).value.trim() || "Team " + (i + 1),
+      members: $("textarea", d).value.split("\n").map(s => s.trim()).filter(Boolean) }));
+    S = fresh({ teams, time: +$("#time").value, rows: +$("#rows").value, steal: $("#steal").checked, negative: $("#negative").checked,
+                sound: $("#sound").checked, prize: $("#prize").value.trim() });
+    save(); render();
+  };
+}
+
+// ============================== board ==============================
+function scoreboard(showAdjust) {
+  const n = S.cfg.teams.length;
+  return `<div class="scores" style="grid-template-columns:repeat(${n},minmax(0,1fr))">` + S.cfg.teams.map((t, i) => {
+    const who = t.members.length ? "Spokesperson: " + esc(t.members[S.spokes[i] % t.members.length]) : "";
+    return `<div class="team ${i === S.turn && S.screen === "board" ? "on" : ""}"><div class="nm">${esc(t.name)}</div>
+      <div class="sc" data-edit="${i}" title="Click to set the score">${S.scores[i]}</div><div class="who">${who}</div>
+      ${showAdjust ? `<div class="adj"><button data-adj="${i}" data-by="-100">−100</button> <button data-adj="${i}" data-by="100">+100</button></div>` : ""}</div>`;
+  }).join("") + `</div>`;
+}
+function wireScores() {
+  document.querySelectorAll("[data-adj]").forEach(b => b.onclick = () => { snapshot(); S.scores[+b.dataset.adj] += +b.dataset.by; save(); render(); });
+  document.querySelectorAll("[data-edit]").forEach(d => d.onclick = async () => { const i = +d.dataset.edit, v = await dialog("Score for " + S.cfg.teams[i].name, { input: S.scores[i], ok: "Set score" });
+    if (v !== null && String(v).trim() !== "" && !isNaN(+v)) { snapshot(); S.scores[i] = Math.round(+v); save(); render(); } });
+}
+function renderBoard() {
+  const vals = values(), left = activeQuestions().filter(q => !S.tiles[q.id]).length, t = S.cfg.teams[S.turn];
+  const mark = { correct: "✓", partial: "½", incorrect: "✗", passed: "–", stolen: "✓", allteam: "★" };
+  $("#app").innerHTML = `
+  <div class="bar"><h1>${esc(BANK.title)}</h1><span class="sp"></span>
+    <span class="pill">Pick: <b>${esc(t.name)}</b>${t.members.length ? " · speaking: <b>" + esc(t.members[S.spokes[S.turn] % t.members.length]) + "</b>" : ""}</span>
+    <span class="pill">${left} left</span>
+    <button id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button><button id="next">Skip turn</button><button id="ans">${HOSTED ? "Answers?" : "Answer window"}</button>
+    <button id="full">Full screen</button><button id="end" class="gold">End game</button><button id="setup" class="ghost">Setup</button></div>
+  <div class="board">${BANK.categories.map(c => `<div class="cat">${esc(c)}</div>`).join("")}
+    ${vals.map(v => BANK.categories.map(c => { const q = BANK.questions.find(x => x.category === c && x.points === v), d = q && S.tiles[q.id];
+      return q ? `<button class="tile" data-q="${q.id}" ${d ? "disabled" : ""} aria-label="${esc(c)} for ${v}">${d ? (mark[d.outcome] || "") + " " + v : v}</button>` : `<div></div>`; }).join("")).join("")}</div>
+  ${scoreboard(true)}
+  <p class="note" style="text-align:center;margin:.6rem 0 0">Rotate your spokesperson every turn. Click a score to correct it.</p>`;
+  document.querySelectorAll(".tile").forEach(b => b.onclick = () => openQuestion(b.dataset.q));
+  $("#undo").onclick = undo; $("#ans").onclick = openAnswers; $("#end").onclick = async () => { if (await dialog("End the game and show the results?", { ok: "End game" })) { S.screen = "end"; save(); render(); } };
+  $("#next").onclick = () => { snapshot(); advance(); save(); render(); };
+  $("#full").onclick = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => toast("Full screen is not available here; use the browser's own full-screen key.")); } catch (e) {} };
+  $("#setup").onclick = async () => { if (await dialog("Go to the setup screen? The current game stays saved and can be resumed.", { ok: "Go to setup" })) renderSetup(); };
+  wireScores();
+  if (!left) { S.screen = "end"; save(); render(); }
+}
+function advance() { const n = S.cfg.teams.length; S.spokes[S.turn]++; S.turn = (S.turn + 1) % n; }
+
+// ============================== question ==============================
+function openQuestion(id) { S.cur = { id, team: S.turn, revealed: false, judged: false, stealing: false, firstTeam: S.turn }; S.screen = "q"; remaining = S.cfg.time; running = false; save(); render(); }
+function stopTimer() { clearInterval(tick); tick = null; running = false; }
+function startTimer() { if (running) return; if (remaining <= 0) remaining = S.cfg.time; running = true; const endAt = Date.now() + remaining * 1000;
+  tick = setInterval(() => { remaining = Math.max(0, (endAt - Date.now()) / 1000); paintTimer(); if (remaining <= 0) { stopTimer(); beep(220, 700); paintTimer(); } }, 100); paintTimer(); }
+function paintTimer() { const el = $("#timer"); if (!el) return; el.textContent = Math.ceil(remaining); el.className = "timer" + (remaining <= 0 ? " out" : remaining <= 5 ? " low" : "");
+  const b = $("#go"); if (b) b.textContent = running ? "Pause" : remaining <= 0 ? "Restart" : remaining < S.cfg.time ? "Resume" : "Start"; }
+function finish(outcome, entries) {      // entries: [[teamIndex, points, countedCorrect]]
+  const q = byId(S.cur.id); snapshot(); stopTimer();
+  entries.forEach(([i, pts, ok]) => { S.scores[i] += pts; S.asked[i]++; if (ok) S.correct[i]++; });
+  if (q.id !== "tiebreaker") S.tiles[q.id] = { outcome, teams: entries.map(e => e[0]), first: S.cur.firstTeam };
+  S.cur.judged = true; S.cur.revealed = true; S.cur.outcome = outcome;
+  beep(outcome === "incorrect" || outcome === "passed" ? 180 : 880, 250);
+  if (!q.all_team && q.id !== "tiebreaker") advance();
+  save(); render();
+}
+function renderQuestion() {
+  const q = byId(S.cur.id), c = S.cur, n = S.cfg.teams.length, all = !!q.all_team, pts = q.points;
+  const teamBtns = cls => S.cfg.teams.map((t, i) => `<button class="${cls}" data-t="${i}">${esc(t.name)}</button>`).join("");
+  let controls;
+  if (c.judged) controls = `<button class="gold" id="back" style="font-size:1.2rem;padding:.7rem">Back to board</button><button id="undoq">Undo this result</button>`;
+  else if (all) controls = `<h3>Which teams were right?</h3>${S.cfg.teams.map((t, i) => `<label class="chk"><input type="checkbox" data-win="${i}"> ${esc(t.name)}</label>`).join("")}
+      <button class="good" id="award">Award ${q.id === "tiebreaker" ? "the tiebreaker" : pts + " each"}</button><button id="pass">Nobody / skip</button>`;
+  else if (c.stealing) controls = `<h3>Steal: which team answers?</h3><div class="row">${S.cfg.teams.map((t, i) => i === c.firstTeam ? "" : `<button data-steal="${i}">${esc(t.name)}</button>`).join("")}</div>
+      <p class="note">Choose a team, then mark its answer.</p>${c.team !== c.firstTeam ? `<div class="row"><button class="good" id="scorrect">Correct</button><button class="bad" id="swrong">Wrong</button></div>` : ""}
+      <button id="nosteal">No steal</button>`;
+  else controls = `<h3>Answering</h3><select id="who">${S.cfg.teams.map((t, i) => `<option value="${i}" ${i === c.team ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>
+      <h3>Mark the answer</h3><div class="row"><button class="good" id="correct">Correct</button><button class="bad" id="wrong">Wrong</button></div>
+      <div class="row"><button id="half">Half credit</button><button id="pass">Pass / skip</button></div>`;
+  $("#app").innerHTML = `
+  <div class="bar"><span class="pill"><b>${esc(q.category)}</b>${q.id === "tiebreaker" ? "" : " · " + pts}</span>
+    ${all ? `<span class="badge">ALL-TEAM CHALLENGE</span>` : `<span class="pill">Answering: <b>${esc(S.cfg.teams[c.team].name)}</b></span>`}
+    <span class="sp"></span><button id="toboard" class="ghost">Board (leave open)</button></div>
+  <div class="qwrap"><div class="qcard"><div class="qmeta">${esc(q.category)}${q.id === "tiebreaker" ? "" : " · " + pts + " points"}${all ? " · every team writes an answer" : ""}</div>
+      <div class="qtext">${q.question}</div>
+      ${c.revealed ? `<div class="answer"><div class="a">${esc(q.answer)}</div><div class="e">${esc(q.explanation)}</div></div>` : ""}</div>
+    <div class="side"><div id="timer" class="timer">${Math.ceil(remaining)}</div>
+      <div class="row"><button class="gold" id="go">Start</button><button id="reset">Reset</button></div>
+      <button id="reveal">${c.revealed ? "Hide answer" : "Reveal answer"}</button>${controls}</div></div>
+  ${scoreboard(false)}`;
+  paintTimer();
+  const on = (id, fn) => { const e = $("#" + id); if (e) e.onclick = fn; };
+  on("go", () => running ? (stopTimer(), paintTimer()) : startTimer());
+  on("reset", () => { stopTimer(); remaining = S.cfg.time; paintTimer(); });
+  on("reveal", () => { c.revealed = !c.revealed; save(); render(); });
+  on("toboard", () => { stopTimer(); if (!c.judged) S.cur = null; else S.cur = null; S.screen = "board"; save(); render(); });
+  on("back", () => { S.cur = null; S.screen = S.tb ? "end" : "board"; S.tb = false; save(); render(); });
+  on("undoq", undo);
+  if ($("#who")) $("#who").onchange = e => { c.team = +e.target.value; c.firstTeam = c.team; save(); render(); };
+  on("correct", () => finish("correct", [[c.team, pts, true]]));
+  on("half", () => finish("partial", [[c.team, Math.round(pts / 2), false]]));
+  on("pass", () => finish("passed", all ? [] : [[c.team, 0, false]]));
+  on("wrong", () => { if (S.cfg.steal && n > 1) { stopTimer(); c.stealing = true; c.wrongTeam = c.team; save(); render(); } else finish("incorrect", [[c.team, S.cfg.negative ? -pts : 0, false]]); });
+  document.querySelectorAll("[data-steal]").forEach(b => b.onclick = () => { c.team = +b.dataset.steal; remaining = Math.min(S.cfg.time, 15); save(); render(); });
+  on("scorrect", () => finish("stolen", [[c.firstTeam, S.cfg.negative ? -pts : 0, false], [c.team, pts, true]]));
+  on("swrong", () => finish("incorrect", [[c.firstTeam, S.cfg.negative ? -pts : 0, false], [c.team, 0, false]]));
+  on("nosteal", () => finish("incorrect", [[c.firstTeam, S.cfg.negative ? -pts : 0, false]]));
+  on("award", () => { const w = [...document.querySelectorAll("[data-win]")]; const entries = w.map((x, i) => [i, x.checked ? (q.id === "tiebreaker" ? 1 : pts) : 0, x.checked]);
+    finish(entries.some(e => e[2]) ? "allteam" : "incorrect", entries); });
+}
+
+// ============================== results and summary ==============================
+function ranking() { return S.cfg.teams.map((t, i) => ({ i, name: t.name, score: S.scores[i], correct: S.correct[i], asked: S.asked[i] })).sort((a, b) => b.score - a.score); }
+function renderEnd() {
+  const r = ranking(), top = r.filter(x => x.score === r[0].score), tie = top.length > 1;
+  $("#app").innerHTML = `
+  <div class="win"><div class="dim">${tie ? "It is a tie between" : "Winners"}</div><div class="big">${top.map(x => esc(x.name)).join(" & ")}</div>
+    <div style="font-size:1.6rem">${r[0].score} points</div>${S.cfg.prize ? `<p class="pill" style="display:inline-block;margin-top:1rem;font-size:1.15rem">${esc(S.cfg.prize)}</p>` : ""}</div>
+  <div class="panel"><table class="t"><tr><th>Rank</th><th>Team</th><th>Points</th><th>Correct</th><th>Answered</th><th>Percent correct</th></tr>
+    ${r.map((x, k) => `<tr><td>${r.findIndex(y => y.score === x.score) + 1}</td><td>${esc(x.name)}</td><td><b style="color:var(--gold)">${x.score}</b></td><td>${x.correct}</td><td>${x.asked}</td><td>${x.asked ? Math.round(100 * x.correct / x.asked) + "%" : "–"}</td></tr>`).join("")}</table></div>
+  <div class="bar">${tie && BANK.tiebreaker ? `<button class="gold" id="tb">Tiebreaker question</button>` : ""}<button class="gold" id="sum">Learning summary</button>
+    <button id="board">Back to the board</button><button id="undo" ${S.hist.length ? "" : "disabled"}>Undo</button><span class="sp"></span><button id="new" class="ghost">New game</button></div>`;
+  $("#sum").onclick = () => { S.screen = "summary"; save(); render(); };
+  $("#board").onclick = () => { if (activeQuestions().some(q => !S.tiles[q.id])) { S.screen = "board"; save(); render(); } else dialog("Every question has been played.", { cancel: null }); };
+  $("#undo").onclick = undo; $("#new").onclick = async () => { if (await dialog("Start over? This clears the saved game.", { ok: "Start over" })) { try { localStorage.removeItem(SAVE); } catch (e) {} S = null; renderSetup(); } };
+  if ($("#tb")) $("#tb").onclick = () => { S.tb = true; S.cur = { id: "tiebreaker", team: 0, revealed: false, judged: false, stealing: false, firstTeam: 0 }; S.screen = "q"; remaining = S.cfg.time; save(); render(); };
+  if (!S.celebrated) { S.celebrated = true; celebrate(); beep(660, 200); setTimeout(() => beep(880, 400), 220); }
+}
+function celebrate() { const colors = ["#ffd45e", "#ffffff", "#3ecf7a", "#6fb1ec", "#ff6b6b"];
+  for (let i = 0; i < 90; i++) { const d = document.createElement("div"); d.className = "confetti"; d.style.left = Math.random() * 100 + "vw"; d.style.background = colors[i % 5];
+    d.style.animationDuration = 2.5 + Math.random() * 2.5 + "s"; d.style.animationDelay = Math.random() * 1.2 + "s"; document.body.appendChild(d); setTimeout(() => d.remove(), 6500); } }
+function download(name, text, type) {      // save a file where the browser allows it; on a hosted page, copy to the clipboard instead
+  if (!HOSTED) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return; }
+  navigator.clipboard.writeText(text).then(() => toast("Copied to the clipboard: paste it into a file named " + name), () => dialog("Copying was blocked by the browser. Open the game from the local index.html file to export.", { cancel: null })); }
+function results() { return activeQuestions().map(q => { const d = S.tiles[q.id]; return { id: q.id, category: q.category, points: q.points, question: q.question.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+  answer: q.answer, objective: q.objective, review_topic: q.review_topic, outcome: d ? d.outcome : "not played",
+  first_team: d ? S.cfg.teams[d.first].name : "", scored_by: d ? d.teams.filter(i => true).map(i => S.cfg.teams[i].name).join("; ") : "" }; }); }
+function renderSummary() {
+  const rs = results(), good = o => o === "correct" || o === "stolen" || o === "allteam";
+  const cats = BANK.categories.map(c => { const p = rs.filter(r => r.category === c && r.outcome !== "not played"); const first = p.filter(r => r.outcome === "correct" || r.outcome === "allteam").length;
+    return { c, played: p.length, first, pct: p.length ? first / p.length : null }; }).sort((a, b) => (a.pct === null ? 2 : a.pct) - (b.pct === null ? 2 : b.pct));
+  const missed = rs.filter(r => r.outcome === "incorrect" || r.outcome === "stolen" || r.outcome === "partial"), skipped = rs.filter(r => r.outcome === "passed"), unplayed = rs.filter(r => r.outcome === "not played");
+  const list = a => a.length ? `<table class="t"><tr><th>Category</th><th>Pts</th><th>Question</th><th>Answer</th><th>Concept to review</th></tr>${a.map(r => `<tr><td>${esc(r.category)}</td><td>${r.points}</td><td>${esc(r.question)}</td><td>${esc(r.answer)}</td><td>${esc(r.objective)}<br><span class="dim">${esc(r.review_topic)}</span></td></tr>`).join("")}</table>` : `<p class="dim">None.</p>`;
+  const tag = o => good(o) ? `<span class="ok">${o}</span>` : o === "not played" ? `<span class="dim">${o}</span>` : `<span class="no">${o}</span>`;
+  $("#app").innerHTML = `
+  <div class="bar"><h1>Learning summary</h1><span class="sp"></span><button id="res">Results</button><button id="xjson">Export results (JSON)</button><button id="xcsv">Export results (CSV)</button><button id="xbank">Export question bank</button>${HOSTED ? "" : `<button id="print">Print</button>`}</div>
+  <div class="panel"><h2 style="margin:.1rem 0 .4rem">Accuracy by category <span class="note">(answered correctly by the first team asked; lowest first)</span></h2>
+    <table class="t"><tr><th>Category</th><th>Played</th><th>Right first time</th><th>Accuracy</th></tr>${cats.map(x => `<tr><td>${esc(x.c)}</td><td>${x.played}</td><td>${x.first}</td><td>${x.pct === null ? "–" : `<b class="${x.pct < .5 ? "no" : x.pct < .75 ? "" : "ok"}">${Math.round(100 * x.pct)}%</b>`}</td></tr>`).join("")}</table></div>
+  <div class="panel"><h2 style="margin:.1rem 0 .4rem">Missed by the first team <span class="note">(wrong, stolen or half credit): ${missed.length}</span></h2>${list(missed)}</div>
+  <div class="panel"><h2 style="margin:.1rem 0 .4rem">Passed or skipped: ${skipped.length}</h2>${list(skipped)}</div>
+  <div class="panel"><h2 style="margin:.1rem 0 .4rem">Not played: ${unplayed.length}</h2>${list(unplayed)}</div>
+  <div class="panel"><h2 style="margin:.1rem 0 .4rem">All questions, answers and explanations</h2>${activeQuestions().map(q => `<details><summary><b>${esc(q.category)} · ${q.points}</b> ${tag((S.tiles[q.id] || { outcome: "not played" }).outcome)} — ${q.question.replace(/<table[\s\S]*<\/table>/, " (table)").replace(/<[^>]+>/g, "")}</summary>
+      <p><b style="color:var(--gold)">${esc(q.answer)}</b></p><p>${esc(q.explanation)}</p><p class="dim">Also accept: ${q.alternatives.map(esc).join(" · ") || "–"}<br>Objective: ${esc(q.objective)} · Review topic: ${esc(q.review_topic)}</p></details>`).join("")}</div>`;
+  $("#res").onclick = () => { S.screen = "end"; save(); render(); };
+  if ($("#print")) $("#print").onclick = () => { document.querySelectorAll("details").forEach(d => d.open = true); window.print(); };
+  const stamp = new Date().toISOString().slice(0, 10);
+  $("#xjson").onclick = () => download(`review_results_${stamp}.json`, JSON.stringify({ played: S.started, teams: ranking(), settings: { ...S.cfg, teams: undefined }, questions: rs }, null, 2), "application/json");
+  $("#xcsv").onclick = () => { const cols = ["id", "category", "points", "outcome", "first_team", "scored_by", "objective", "review_topic", "question", "answer"], cell = v => '"' + String(v).replace(/"/g, '""') + '"';
+    download(`review_results_${stamp}.csv`, [cols.join(","), ...rs.map(r => cols.map(k => cell(r[k])).join(","))].join("\n"), "text/csv"); };
+  $("#xbank").onclick = () => download("questions.json", JSON.stringify(BANK, null, 2), "application/json");
+}
+
+// ============================== shell ==============================
+function openAnswers() {
+  if (HOSTED) return dialog("On the hosted site the answer key is its own page: open the “ML Final Review Answer Key” page in a second tab or on a second screen and click the tile being played.", { cancel: null });
+  answersWin = window.open("answers.html?set=" + SET, "mlqb_answers_" + SET, "width=760,height=900"); setTimeout(live, 600); setTimeout(live, 1500); }
+function render() { if (!S) return renderSetup(); ({ board: renderBoard, q: renderQuestion, end: renderEnd, summary: renderSummary }[S.screen] || renderSetup)(); }
+document.addEventListener("keydown", e => { if (!S || S.screen !== "q" || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); $("#go").click(); } else if (e.key === "r" || e.key === "R") $("#reveal").click(); else if (e.key === "Escape") $("#toboard").click(); });
+window.addEventListener("message", e => { if (e.data === "mlqb-hello") live(); });
+renderSetup();
+</script>
+</body>
+</html>
